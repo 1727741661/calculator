@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 钒渣微波焙烧浸出率计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-wrapper .unit {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .readonly-input {
+            background: #f0f0f0 !important;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .k-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .k-input-wrapper input {
+            flex: 1;
+        }
+
+        .btn-fix {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-fix:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .btn-fix.fixed {
+            background: #48bb78;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .result-unit {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .details-toggle {
+            margin-top: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+
+        .details-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .details-panel {
+            display: none;
+            margin-top: 20px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: left;
+            font-size: 0.85em;
+            line-height: 1.8;
+        }
+
+        .details-panel.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .formula-step {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+
+        .formula-step .highlight {
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .history-card {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: #f8f9fa;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-time {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .history-result {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .history-params {
+            font-size: 0.8em;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            font-size: 0.9em;
+        }
+
+        .btn-clear {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            color: #666;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-clear:hover {
+            border-color: #fc8181;
+            color: #fc8181;
+        }
+
+        .constant-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #edf2f7;
+            color: #4a5568;
+            border-radius: 6px;
+            font-size: 0.75em;
+            margin-left: 5px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .card { padding: 20px; border-radius: 15px; }
+            .header h1 { font-size: 1.5em; }
+            .result-value { font-size: 2.5em; }
+            .row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 钒渣微波焙烧浸出率计算器</h1>
+            <p>让实验计算变得轻松愉快 ✨</p>
+        </div>
+
+        <div class="card">
+            <div class="section-title">📝 滴定数据</div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>滴定前读数</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="titrationBefore" step="0.01" placeholder="0.00">
+                        <span class="unit">mL</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>滴定后读数</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="titrationAfter" step="0.01" placeholder="0.00">
+                        <span class="unit">mL</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>实际消耗体积 <span class="constant-badge">自动计算</span></label>
+                <div class="input-wrapper">
+                    <input type="number" id="titrationVolume" class="readonly-input" readonly placeholder="0.00">
+                    <span class="unit">mL</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>滴定系数 K</label>
+                <div class="k-input-wrapper">
+                    <div class="input-wrapper" style="flex:1">
+                        <input type="number" id="kValue" step="any" placeholder="输入滴定系数">
+                    </div>
+                    <button class="btn-fix" id="fixKBtn" onclick="toggleFixK()">⚙️ 固定</button>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-title">⚖️ 质量数据</div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label>焙烧前钒渣质量</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="massBefore" step="0.0001" placeholder="0.0000">
+                        <span class="unit">g</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>焙烧后熟料质量</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="massAfter" step="0.0001" placeholder="0.0000">
+                        <span class="unit">g</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>浸出称取熟料质量</label>
+                <div class="input-wrapper">
+                    <input type="number" id="massSample" step="0.0001" placeholder="0.0000">
+                    <span class="unit">g</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card result-card">
+            <div class="result-label">浸出率</div>
+            <div class="result-value" id="resultValue">--</div>
+            <div class="result-unit">%</div>
+
+            <button class="details-toggle" onclick="toggleDetails()">📊 查看计算过程</button>
+
+            <div class="details-panel" id="detailsPanel">
+                <div class="formula-step">
+                    <strong>第一步：计算浸出液中的钒质量</strong><br>
+                    V<sub>滴定</sub> = 滴定后 - 滴定前 = <span class="highlight" id="detailAfter">0.00</span> - <span class="highlight" id="detailBefore">0.00</span> = <span class="highlight" id="detailV">0.00</span> mL<br>
+                    m<sub>V(浸出)</sub> = (V<sub>滴定</sub> × 50.94 × K × 250) / (3 × 1000)<br>
+                    = (<span class="highlight" id="detailV2">0.00</span> × 50.94 × <span class="highlight" id="detailK">0</span> × 250) / 3000<br>
+                    = <span class="highlight" id="detailMass1">0.0000</span> g
+                </div>
+                <div class="formula-step">
+                    <strong>第二步：计算熟料中 V₂O₅ 的实际含量</strong><br>
+                    m<sub>前</sub> = <span class="highlight" id="detailMassBefore">0.0000</span> g, 
+                    m<sub>后</sub> = <span class="highlight" id="detailMassAfter">0.0000</span> g<br>
+                    V₂O₅%<sub>(熟料)</sub> = 12.46% × (m<sub>前</sub> / m<sub>后</sub>)<br>
+                    = 12.46% × (<span class="highlight" id="detailMassBefore2">0.0000</span> / <span class="highlight" id="detailMassAfter2">0.0000</span>)<br>
+                    = <span class="highlight" id="detailV2O5">0.0000</span>%
+                </div>
+                <div class="formula-step">
+                    <strong>第三步：计算称取熟料中理论钒质量</strong><br>
+                    m<sub>称取</sub> = <span class="highlight" id="detailMassSample">0.0000</span> g<br>
+                    m<sub>V(理论)</sub> = V₂O₅%<sub>(熟料)</sub> × 67.97% × m<sub>称取</sub><br>
+                    = <span class="highlight" id="detailV2O5_2">0.0000</span>% × 67.97% × <span class="highlight" id="detailMassSample2">0.0000</span><br>
+                    = <span class="highlight" id="detailMass2">0.0000</span> g
+                </div>
+                <div class="formula-step">
+                    <strong>第四步：计算浸出率</strong><br>
+                    浸出率 = (m<sub>V(浸出)</sub> / m<sub>V(理论)</sub>) × 100%<br>
+                    = (<span class="highlight" id="detailMass1_2">0.0000</span> / <span class="highlight" id="detailMass2_2">0.0000</span>) × 100%<br>
+                    = <span class="highlight" id="detailResult">0.00</span>%
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-card">
+            <div class="section-title">📜 计算历史</div>
+            <div id="historyList">
+                <div class="empty-history">暂无计算记录，开始你的第一次计算吧！🚀</div>
+            </div>
+            <button class="btn-clear" onclick="clearHistory()">🗑️ 清空历史记录</button>
+        </div>
+    </div>
+
+    <script>
+        // 常量定义
+        const CONSTANTS = {
+            V_ATOMIC_MASS: 50.94,
+            VOLUME_TOTAL: 250,
+            VOLUME_TITRATION: 3,
+            V2O5_CONTENT: 0.1246,
+            V_IN_V2O5: 0.6797,
+            UNIT_CONVERSION: 1000
+        };
+
+        // 状态管理
+        let state = {
+            kFixed: false,
+            kValue: localStorage.getItem('fixedKValue') || '',
+            history: JSON.parse(localStorage.getItem('calcHistory') || '[]')
+        };
+
+        // DOM 元素
+        const elements = {
+            titrationBefore: document.getElementById('titrationBefore'),
+            titrationAfter: document.getElementById('titrationAfter'),
+            titrationVolume: document.getElementById('titrationVolume'),
+            kValue: document.getElementById('kValue'),
+            massBefore: document.getElementById('massBefore'),
+            massAfter: document.getElementById('massAfter'),
+            massSample: document.getElementById('massSample'),
+            resultValue: document.getElementById('resultValue'),
+            fixKBtn: document.getElementById('fixKBtn'),
+            detailsPanel: document.getElementById('detailsPanel'),
+            historyList: document.getElementById('historyList')
+        };
+
+        // 初始化
+        function init() {
+            // 恢复固定的K值
+            if (state.kValue) {
+                elements.kValue.value = state.kValue;
+                state.kFixed = true;
+                updateFixKButton();
+            }
+
+            // 绑定事件
+            elements.titrationBefore.addEventListener('input', calculateVolume);
+            elements.titrationAfter.addEventListener('input', calculateVolume);
+            elements.kValue.addEventListener('input', calculate);
+            elements.massBefore.addEventListener('input', calculate);
+            elements.massAfter.addEventListener('input', calculate);
+            elements.massSample.addEventListener('input', calculate);
+
+            // 渲染历史记录
+            renderHistory();
+        }
+
+        // 计算滴定体积
+        function calculateVolume() {
+            const before = parseFloat(elements.titrationBefore.value) || 0;
+            const after = parseFloat(elements.titrationAfter.value) || 0;
+            const volume = Math.max(0, after - before);
+            elements.titrationVolume.value = volume.toFixed(2);
+            calculate();
+        }
+
+        // 切换K值固定状态
+        function toggleFixK() {
+            state.kFixed = !state.kFixed;
+
+            if (state.kFixed) {
+                const value = elements.kValue.value;
+                if (!value || isNaN(value)) {
+                    alert('请先输入有效的滴定系数 K 值！');
+                    state.kFixed = false;
+                    return;
+                }
+                localStorage.setItem('fixedKValue', value);
+                state.kValue = value;
+            } else {
+                localStorage.removeItem('fixedKValue');
+                state.kValue = '';
+            }
+
+            updateFixKButton();
+        }
+
+        function updateFixKButton() {
+            if (state.kFixed) {
+                elements.fixKBtn.textContent = '✅ 已固定';
+                elements.fixKBtn.classList.add('fixed');
+                elements.kValue.readOnly = true;
+                elements.kValue.classList.add('readonly-input');
+            } else {
+                elements.fixKBtn.textContent = '⚙️ 固定';
+                elements.fixKBtn.classList.remove('fixed');
+                elements.kValue.readOnly = false;
+                elements.kValue.classList.remove('readonly-input');
+            }
+        }
+
+        // 主要计算函数
+        function calculate() {
+            const vTitration = parseFloat(elements.titrationVolume.value) || 0;
+            const k = parseFloat(elements.kValue.value) || 0;
+            const massBefore = parseFloat(elements.massBefore.value) || 0;
+            const massAfter = parseFloat(elements.massAfter.value) || 0;
+            const massSample = parseFloat(elements.massSample.value) || 0;
+
+            // 检查必要数据
+            if (!vTitration || !k || !massBefore || !massAfter || !massSample) {
+                elements.resultValue.textContent = '--';
+                return;
+            }
+
+            if (massAfter === 0) {
+                elements.resultValue.textContent = '错误';
+                return;
+            }
+
+            // 第一步：计算浸出液中的钒质量
+            const massVInSolution = (vTitration * CONSTANTS.V_ATOMIC_MASS * k * CONSTANTS.VOLUME_TOTAL) / 
+                                   (CONSTANTS.VOLUME_TITRATION * CONSTANTS.UNIT_CONVERSION);
+
+            // 第二步：计算熟料中 V₂O₅ 的实际含量百分比
+            const v2o5InProduct = CONSTANTS.V2O5_CONTENT * (massBefore / massAfter);
+
+            // 第三步：计算称取熟料中理论上含有的钒质量
+            const massVTheoretical = v2o5InProduct * CONSTANTS.V_IN_V2O5 * massSample;
+
+            // 第四步：计算浸出率
+            const leachingRate = (massVInSolution / massVTheoretical) * 100;
+
+            // 显示结果
+            elements.resultValue.textContent = leachingRate.toFixed(2);
+
+            // 更新详情面板
+            updateDetails(vTitration, k, massBefore, massAfter, massSample, 
+                         massVInSolution, v2o5InProduct, massVTheoretical, leachingRate);
+
+            // 保存到历史（防抖）
+            debounceSaveHistory(vTitration, k, massBefore, massAfter, massSample, leachingRate);
+        }
+
+        // 更新详情面板
+        function updateDetails(v, k, mb, ma, ms, m1, v2o5, m2, result) {
+            const before = parseFloat(elements.titrationBefore.value) || 0;
+            const after = parseFloat(elements.titrationAfter.value) || 0;
+
+            document.getElementById('detailBefore').textContent = before.toFixed(2);
+            document.getElementById('detailAfter').textContent = after.toFixed(2);
+            document.getElementById('detailV').textContent = v.toFixed(2);
+            document.getElementById('detailV2').textContent = v.toFixed(2);
+            document.getElementById('detailK').textContent = k;
+            document.getElementById('detailMass1').textContent = m1.toFixed(4);
+            document.getElementById('detailMassBefore').textContent = mb.toFixed(4);
+            document.getElementById('detailMassAfter').textContent = ma.toFixed(4);
+            document.getElementById('detailMassBefore2').textContent = mb.toFixed(4);
+            document.getElementById('detailMassAfter2').textContent = ma.toFixed(4);
+            document.getElementById('detailV2O5').textContent = (v2o5 * 100).toFixed(4);
+            document.getElementById('detailMassSample').textContent = ms.toFixed(4);
+            document.getElementById('detailV2O5_2').textContent = (v2o5 * 100).toFixed(4);
+            document.getElementById('detailMassSample2').textContent = ms.toFixed(4);
+            document.getElementById('detailMass2').textContent = m2.toFixed(4);
+            document.getElementById('detailMass1_2').textContent = m1.toFixed(4);
+            document.getElementById('detailMass2_2').textContent = m2.toFixed(4);
+            document.getElementById('detailResult').textContent = result.toFixed(2);
+        }
+
+        // 切换详情显示
+        function toggleDetails() {
+            elements.detailsPanel.classList.toggle('show');
+        }
+
+        // 防抖保存历史
+        let saveTimeout;
+        function debounceSaveHistory(v, k, mb, ma, ms, result) {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveHistory(v, k, mb, ma, ms, result);
+            }, 2000);
+        }
+
+        // 保存历史记录
+        function saveHistory(v, k, mb, ma, ms, result) {
+            const record = {
+                id: Date.now(),
+                time: new Date().toLocaleString('zh-CN'),
+                titrationVolume: v.toFixed(2),
+                kValue: k,
+                massBefore: mb.toFixed(4),
+                massAfter: ma.toFixed(4),
+                massSample: ms.toFixed(4),
+                result: result.toFixed(2)
+            };
+
+            // 避免重复保存相同数据
+            const lastRecord = state.history[0];
+            if (lastRecord && 
+                lastRecord.titrationVolume === record.titrationVolume &&
+                lastRecord.kValue === record.kValue &&
+                lastRecord.massBefore === record.massBefore &&
+                lastRecord.massAfter === record.massAfter &&
+                lastRecord.massSample === record.massSample) {
+                return;
+            }
+
+            state.history.unshift(record);
+            if (state.history.length > 50) {
+                state.history = state.history.slice(0, 50);
+            }
+
+            localStorage.setItem('calcHistory', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            if (state.history.length === 0) {
+                elements.historyList.innerHTML = '<div class="empty-history">暂无计算记录，开始你的第一次计算吧！🚀</div>';
+                return;
+            }
+
+            elements.historyList.innerHTML = state.history.map(record => `
+                <div class="history-item">
+                    <div class="history-header">
+                        <span class="history-time">${record.time}</span>
+                        <span class="history-result">${record.result}%</span>
+                    </div>
+                    <div class="history-params">
+                        滴定: ${record.titrationVolume}mL | K: ${record.kValue} | 
+                        熟料: ${record.massSample}g | 焙烧比: ${record.massBefore}/${record.massAfter}g
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 清空历史
+        function clearHistory() {
+            if (confirm('确定要清空所有历史记录吗？')) {
+                state.history = [];
+                localStorage.removeItem('calcHistory');
+                renderHistory();
+            }
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>
